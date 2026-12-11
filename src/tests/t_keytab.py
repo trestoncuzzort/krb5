@@ -198,6 +198,16 @@ test_addent(realm, 'default', '-f -e aes128-cts')
 test_addent(realm, 'exp', '-f')
 test_addent(realm, 'pexp', '-f')
 
+# Test that addent with an option as the last word, with no value after
+# it, gives the usage message and that ktutil goes on to the next command.
+mark('ktutil addent missing option value')
+for opts in ('-k 1 -e aes128-cts -p', '-p default -e aes128-cts -k',
+             '-p default -k 1 -e', '-p default -k 1 -e aes128-cts -s'):
+    out = realm.run([ktutil], input='addent -password %s\nlist\n' % opts,
+                    expected_msg='usage: addent')
+    if 'slot KVNO' not in out:
+        fail('ktutil did not run the command after addent')
+
 # Regression test for #8914: INT32_MIN length can cause backwards seek
 mark('invalid record length')
 f = open(realm.keytab, 'wb')
